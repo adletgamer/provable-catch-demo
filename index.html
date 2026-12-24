@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Provable Catch · demo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Provable Catch</h1>
+      <p class="sub">Sign at capture · co-sign at landing · anchor on a public ledger · verify anywhere</p>
+    </div>
+    <div class="top-actions">
+      <button id="quick-demo" class="ghost" title="Fill every step with demo values">⚡ Quick demo</button>
+      <span class="pill">Stellar testnet · demo data only</span>
+    </div>
+  </header>
+
+  <nav class="steps" id="tabs">
+    <button data-tab="capture" class="active">1 · Capture at sea</button>
+    <button data-tab="landing">2 · Landing</button>
+    <button data-tab="anchor">3 · Certify &amp; anchor</button>
+    <button data-tab="verify">4 · Verify</button>
+  </nav>
+
+  <main>
+    <!-- 1. CAPTURE -->
+    <section id="tab-capture" class="tab active">
+      <h2>Fisher's phone: log the catch and sign it</h2>
+      <p class="hint">The vessel's device key signs the record the moment it is captured. Any later edit breaks the signature.</p>
+      <form id="capture-form" class="grid">
+        <label>Vessel <select name="vesselId" id="vessel-select"></select></label>
+        <label>Species (FAO ASFIS) <select name="species" id="species-select"></select></label>
+        <label>Declared weight (kg) <input name="weightKg" type="number" min="0.1" step="0.1" value="120" required /></label>
+        <label>Gear <select name="gear">
+          <option>jig (potera)</option><option>longline (espinel)</option><option>gillnet (cortina)</option><option>purse seine (cerco)</option>
+        </select></label>
+        <label>Catch time <input name="catchTime" type="datetime-local" required /></label>
+        <fieldset class="span2">
+          <legend>Position signed at capture</legend>
+          <div class="row">
+            <label>Lat <input name="lat" type="number" step="0.0001" value="-12.6200" /></label>
+            <label>Lon <input name="lon" type="number" step="0.0001" value="-77.0500" /></label>
+            <button type="button" id="use-gps" class="ghost">📍 Use this phone's GPS</button>
+            <button type="button" id="use-demo-pos" class="ghost">Demo: off Pucusana</button>
+          </div>
+          <small id="gps-status" class="muted"></small>
+        </fieldset>
+        <div class="span2"><button type="submit" class="primary">✍️ Sign at capture</button></div>
+      </form>
+      <div id="capture-out" class="out"></div>
+    </section>
+
+    <!-- 2. LANDING -->
+    <section id="tab-landing" class="tab">
+      <h2>Landing inspector: weigh and co-sign</h2>
+      <p class="hint">The inspector co-signs the fisher's record together with what was actually weighed at the dock.</p>
+      <div id="landing-summary" class="card muted">Sign a record in step 1 first.</div>
+      <form id="landing-form" class="grid">
+        <label>Inspector <select name="inspectorId" id="inspector-select"></select></label>
+        <label>Landing port <input name="port" value="Pucusana" required /></label>
+        <label>Landed weight (kg) <input name="landedWeightKg" type="number" min="0.1" step="0.1" required /></label>
+        <label>Landing time <input name="landingTime" type="datetime-local" required /></label>
+        <div class="span2"><button type="submit" class="primary">🧾 Co-sign at landing</button></div>
+      </form>
+      <div id="landing-out" class="out"></div>
+    </section>
+
+    <!-- 3. CERTIFY & ANCHOR -->
+    <section id="tab-anchor" class="tab">
+      <h2>Exporter: attach the catch certificate and anchor the fingerprint</h2>
+      <p class="hint">Only a 32-byte SHA-256 fingerprint goes on-chain. No names, no personal data.</p>
+      <form id="cert-form" class="grid">
+        <label>Destination <input name="destination" value="EU (Spain)" required /></label>
+        <label>Exporter <input name="exporter" value="Exportadora Demo SAC" required /></label>
+        <label>Export weight (kg) <input name="exportWeightKg" type="number" min="0.1" step="0.1" required /></label>
+        <div class="span2 row">
+          <button type="submit" class="primary">📄 Attach certificate</button>
+          <button type="button" id="anchor-btn" class="primary" disabled>⛓️ Anchor on Stellar testnet</button>
+        </div>
+      </form>
+      <div id="anchor-out" class="out"></div>
+    </section>
+
+    <!-- 4. VERIFY -->
+    <section id="tab-verify" class="tab">
+      <h2>Buyer or inspector: verify a catch</h2>
+      <p class="hint">Checks the five points where a fishing record can be falsified.</p>
+
+      <div id="threat-line" class="threat-line"></div>
+      <div id="verdict" class="verdict"></div>
+      <div id="findings" class="findings"></div>
+
+      <div class="cols">
+        <div>
+          <h3>Bundle (JSON)</h3>
+          <textarea id="bundle-json" spellcheck="false" placeholder="The current bundle appears here. You can also paste or load one."></textarea>
+          <div class="row">
+            <button id="verify-btn" class="primary">🔎 Verify</button>
+            <button id="load-current" class="ghost">Use current bundle</button>
+            <label class="ghost file">Load file… <input type="file" id="file-in" accept="application/json,.json" hidden /></label>
+            <button id="download-btn" class="ghost">⬇ Download</button>
+          </div>
+        </div>
+        <div>
+          <h3>Tamper lab</h3>
+          <p class="muted">Apply an attack to the verified bundle, then watch which point turns red.</p>
+          <div id="attacks" class="attacks"></div>
+          <button id="reset-btn" class="ghost">↺ Reset to the original</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Demo for the Ocean Decade Conference 2027 Lightning Talk “From the Andes to the Ocean: Making Latin America's Catch Data Provable”.
+    Vessels, inspectors and keys are fictional. Testnet only: no real money, no real catch data.
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

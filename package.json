@@ -1,0 +1,29 @@
+{
+  "name": "provable-catch-demo",
+  "version": "0.1.0",
+  "description": "MVP: sign catch records at capture, co-sign at landing, anchor fingerprints on Stellar testnet, verify the five points where a record can be falsified",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@noble/curves": "^2.5.2",
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  }
+}
