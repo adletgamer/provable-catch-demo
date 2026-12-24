@@ -7,6 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "video": "node video/render.mjs",
     "e2e": "node scripts/e2e-testnet.mjs"
   },
   "license": "MIT",

@@ -8,6 +8,10 @@ Working demo for a Lightning Talk proposal at the UN Ocean Decade Conference 202
 
 **Live demo:** https://provable-catch-demo.vercel.app ([español](https://provable-catch-demo.vercel.app/?lang=es), [português](https://provable-catch-demo.vercel.app/?lang=pt)) · QR codes for slides: [live demo](docs/qr-live-demo.png), [repository](docs/qr-repo.png)
 
+[![Animated overview: a catch is signed at sea, at the dock and before export, then a single changed number breaks the signatures](docs/media/demo-en.webp)](docs/media/demo-en.mp4)
+
+34-second overview, no sound. MP4 for slides: [English](docs/media/demo-en.mp4), [español](docs/media/demo-es.mp4), [português](docs/media/demo-pt.mp4).
+
 [English](#english) · [Español](#español) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Adapt it](docs/adapting.md)
 
 ---
@@ -88,6 +92,20 @@ cp .env.example .env.local
 
 `VITE_*` values are public in the built site, so never put secrets in them. If you change the Horizon or Friendbot URL in a deployment, also update `connect-src` in `vercel.json`.
 
+### Animated overview
+
+The video in this README is drawn by code in `video/`, so it can be corrected or translated like any other file. Edit the text in `video/text.js`, then render it again (needs ffmpeg and Playwright):
+
+```bash
+npm i --no-save playwright && npx playwright install chromium
+```
+
+```bash
+npm run video
+```
+
+To preview it while editing, run `npm run dev` and open `/video/scene.html?play=1`.
+
 ### Project layout
 
 ```
@@ -102,6 +120,7 @@ scripts/e2e-testnet.mjs  real round trip on Stellar testnet
 src/main.js            the four-screen UI
 src/hero.js            the alterable example on the home page
 src/i18n/              English, Spanish and Portuguese text
+video/                 source of the animated overview (docs/media/)
 docs/threat-model.md   the five points in more detail
 docs/roadmap.md        from demo to pilot, Jan to Apr 2027
 ```
@@ -109,6 +128,8 @@ docs/roadmap.md        from demo to pilot, Jan to Apr 2027
 ---
 
 ## Español
+
+[![Resumen animado: una captura se firma en el mar, en el muelle y antes de exportar; al cambiar un número las firmas se rompen](docs/media/demo-es.webp)](docs/media/demo-es.mp4)
 
 ### Qué muestra
 

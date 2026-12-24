@@ -5,6 +5,7 @@
 ### Added
 - New home page: a signed catch you can try to alter, and an illustrated route from boat to buyer.
 - Optional configuration through `.env.local` (see `.env.example`).
+- A 34-second animated overview in English, Spanish and Portuguese, rendered from code (`video/`).
 
 ### Changed
 - Redesigned for phones, with self-hosted open-licence fonts and plainer labels.
