@@ -8,4 +8,6 @@
 | 3. Scale & registry | Mar 2027 | Batch many records into one Merkle root per transaction; move the vessel/inspector key register to a Soroban contract on testnet; a per-record public verify page reachable by QR | 1,000 records anchored in one transaction; verifier reads keys from the contract |
 | 4. Pilot ready | Apr 2027 | Rehearse the 5-minute talk with the live demo; if an artisanal fishers' association agrees, log a handful of real (non-personal) trips; write the pilot proposal for 2027 | Talk in Rio, pilot partner named |
 
+**Network note (Dec 2026):** Stellar testnet and mainnet run Protocol 30, which lets a Soroban contract verify ML-DSA-65 signatures ([CAP-87](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0087.md)). Phase 3 can use this to check the post-quantum vessel signature on-chain. The anchoring account itself still signs with Ed25519.
+
 Out of scope until a partner asks for it: mainnet, payments or tokens, any personal data on-chain.

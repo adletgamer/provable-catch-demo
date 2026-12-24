@@ -5,14 +5,25 @@
 // which the browser demo depends on.
 //
 //   node scripts/e2e-testnet.mjs
+//
+// Reads .env.local if it exists (see .env.example); shell variables take precedence.
 
 import { buildRegistry } from '../src/core/registry.js';
 import { makeRecord, fisherSign, inspectorCosign, attachCertificate, fingerprint } from '../src/core/bundle.js';
 import { verifyBundle } from '../src/core/verify.js';
-import { anchorFingerprint, lookupAnchor, explorerTxUrl, HORIZON_URL, FRIENDBOT_URL } from '../src/core/stellar.js';
 import { Keypair } from '@stellar/stellar-sdk';
+import { fileURLToPath } from 'node:url';
 
-const ORIGIN = process.env.DEMO_ORIGIN ?? 'https://provable-catch-demo.vercel.app';
+try {
+  process.loadEnvFile(fileURLToPath(new URL('../.env.local', import.meta.url)));
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
+// Imported after the env file is loaded: stellar.js reads the variables when it is evaluated.
+const { anchorFingerprint, lookupAnchor, explorerTxUrl, HORIZON_URL, FRIENDBOT_URL } =
+  await import('../src/core/stellar.js');
+
+const ORIGIN = process.env.DEMO_ORIGIN || 'https://provable-catch-demo.vercel.app';
 let failed = false;
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) failed = true; };
 

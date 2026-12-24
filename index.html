@@ -4,121 +4,215 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Open-source demo: verifiable catch records for small-scale fisheries in Latin America." />
+  <meta name="theme-color" content="#0c2f4a" />
   <title>Provable Catch · demo</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230c2f4a'/><path d='M4 19h24l-4 7H9z' fill='%23ffc531'/><path d='M15 6h2v13h-2z' fill='%23fff'/></svg>" />
 </head>
 <body>
-  <header class="top">
-    <div>
-      <h1>Provable Catch</h1>
-      <p class="sub" data-i18n="h.sub">Sign at capture · co-sign at landing · anchor on a public ledger · verify anywhere</p>
-    </div>
-    <div class="top-actions">
-      <button id="quick-demo" class="ghost" title="Fill every step with demo values" data-i18n="h.quick" data-i18n-title="h.quickTitle">⚡ Quick demo</button>
-      <select id="lang" class="lang" aria-label="Language / Idioma"></select>
-      <span class="pill" data-i18n="h.pill">Stellar testnet · demo data only</span>
-    </div>
+  <header class="site">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="brand-hull" d="M3 19h26l-5 8H9z"/><path class="brand-mast" d="M15 4h2v15h-2zM18 6l8 11h-8z"/></svg>
+      Provable Catch
+    </a>
+    <nav class="site-nav">
+      <a href="#route" data-i18n="h.navRoute">How it works</a>
+      <a href="#demo" data-i18n="h.navDemo">Try it</a>
+      <a href="https://github.com/adletgamer/provable-catch-demo" target="_blank" rel="noopener" data-i18n="h.navCode">Code</a>
+    </nav>
+    <select id="lang" class="lang" aria-label="Language / Idioma"></select>
   </header>
 
-  <nav class="steps" id="tabs">
-    <button data-tab="capture" class="active" data-i18n="h.tab1">1 · Capture at sea</button>
-    <button data-tab="landing" data-i18n="h.tab2">2 · Landing</button>
-    <button data-tab="anchor" data-i18n="h.tab3">3 · Certify &amp; anchor</button>
-    <button data-tab="verify" data-i18n="h.tab4">4 · Verify</button>
-  </nav>
-
-  <main>
-    <!-- 1. CAPTURE -->
-    <section id="tab-capture" class="tab active">
-      <h2 data-i18n="h.captureTitle">Fisher's phone: log the catch and sign it</h2>
-      <p class="hint" data-i18n="h.captureHint">The vessel's device key signs the record the moment it is captured. Any later edit breaks the signature.</p>
-      <form id="capture-form" class="grid">
-        <label><span data-i18n="h.vessel">Vessel</span> <select name="vesselId" id="vessel-select"></select></label>
-        <label><span data-i18n="h.species">Species (FAO ASFIS)</span> <select name="species" id="species-select"></select></label>
-        <label><span data-i18n="h.weight">Declared weight (kg)</span> <input name="weightKg" type="number" min="0.1" step="0.1" value="120" required /></label>
-        <label><span data-i18n="h.gear">Gear</span> <select name="gear">
-          <option value="jig (potera)" data-i18n="h.gearJig">jig (potera)</option><option value="longline (espinel)" data-i18n="h.gearLongline">longline (espinel)</option><option value="gillnet (cortina)" data-i18n="h.gearGillnet">gillnet (cortina)</option><option value="purse seine (cerco)" data-i18n="h.gearSeine">purse seine (cerco)</option>
-        </select></label>
-        <label><span data-i18n="h.catchTime">Catch time</span> <input name="catchTime" type="datetime-local" required /></label>
-        <fieldset class="span2">
-          <legend data-i18n="h.position">Position signed at capture</legend>
-          <div class="row">
-            <label><span data-i18n="h.lat">Lat</span> <input name="lat" type="number" step="0.0001" value="-12.6200" /></label>
-            <label><span data-i18n="h.lon">Lon</span> <input name="lon" type="number" step="0.0001" value="-77.0500" /></label>
-            <button type="button" id="use-gps" class="ghost" data-i18n="h.useGps">📍 Use this phone's GPS</button>
-            <button type="button" id="use-demo-pos" class="ghost" data-i18n="h.demoPos">Demo: off Pucusana</button>
-          </div>
-          <small id="gps-status" class="muted"></small>
-        </fieldset>
-        <div class="span2"><button type="submit" class="primary" data-i18n="h.sign">✍️ Sign at capture</button></div>
-      </form>
-      <div id="capture-out" class="out"></div>
-    </section>
-
-    <!-- 2. LANDING -->
-    <section id="tab-landing" class="tab">
-      <h2 data-i18n="h.landingTitle">Landing inspector: weigh and co-sign</h2>
-      <p class="hint" data-i18n="h.landingHint">The inspector co-signs the fisher's record together with what was actually weighed at the dock.</p>
-      <div id="landing-summary" class="card muted">Sign a record in step 1 first.</div>
-      <form id="landing-form" class="grid">
-        <label><span data-i18n="h.inspector">Inspector</span> <select name="inspectorId" id="inspector-select"></select></label>
-        <label><span data-i18n="h.port">Landing port</span> <input name="port" value="Pucusana" required /></label>
-        <label><span data-i18n="h.landedWeight">Landed weight (kg)</span> <input name="landedWeightKg" type="number" min="0.1" step="0.1" required /></label>
-        <label><span data-i18n="h.landingTime">Landing time</span> <input name="landingTime" type="datetime-local" required /></label>
-        <div class="span2"><button type="submit" class="primary" data-i18n="h.cosign">🧾 Co-sign at landing</button></div>
-      </form>
-      <div id="landing-out" class="out"></div>
-    </section>
-
-    <!-- 3. CERTIFY & ANCHOR -->
-    <section id="tab-anchor" class="tab">
-      <h2 data-i18n="h.anchorTitle">Exporter: attach the catch certificate and anchor the fingerprint</h2>
-      <p class="hint" data-i18n="h.anchorHint">Only a 32-byte SHA-256 fingerprint goes on-chain. No names, no personal data.</p>
-      <form id="cert-form" class="grid">
-        <label><span data-i18n="h.destination">Destination</span> <input name="destination" value="EU (Spain)" required /></label>
-        <label><span data-i18n="h.exporter">Exporter</span> <select name="exporterId" id="exporter-select"></select></label>
-        <label><span data-i18n="h.exportWeight">Export weight (kg)</span> <input name="exportWeightKg" type="number" min="0.1" step="0.1" required /></label>
-        <div class="span2 row">
-          <button type="submit" class="primary" data-i18n="h.attach">📄 Attach certificate</button>
-          <button type="button" id="anchor-btn" class="primary" disabled data-i18n="h.anchor">⛓️ Anchor on Stellar testnet</button>
-        </div>
-      </form>
-      <div id="anchor-out" class="out"></div>
-    </section>
-
-    <!-- 4. VERIFY -->
-    <section id="tab-verify" class="tab">
-      <h2 data-i18n="h.verifyTitle">Buyer or inspector: verify a catch</h2>
-      <p class="hint" data-i18n="h.verifyHint">Checks the five points where a fishing record can be falsified.</p>
-
-      <div id="threat-line" class="threat-line"></div>
-      <div id="verdict" class="verdict"></div>
-      <div id="findings" class="findings"></div>
-
-      <div class="cols">
-        <div>
-          <h3 data-i18n="h.bundle">Bundle (JSON)</h3>
-          <textarea id="bundle-json" data-i18n-placeholder="h.bundlePh" spellcheck="false" placeholder="The current bundle appears here. You can also paste or load one."></textarea>
-          <div class="row">
-            <button id="verify-btn" class="primary" data-i18n="h.verifyBtn">🔎 Verify</button>
-            <button id="load-current" class="ghost" data-i18n="h.useCurrent">Use current bundle</button>
-            <label class="ghost file"><span data-i18n="h.loadFile">Load file…</span> <input type="file" id="file-in" accept="application/json,.json" hidden /></label>
-            <button id="download-btn" class="ghost" data-i18n="h.download">⬇ Download</button>
-          </div>
-        </div>
-        <div>
-          <h3 data-i18n="h.tamper">Tamper lab</h3>
-          <p class="muted" data-i18n="h.tamperHint">Apply an attack to the verified bundle, then watch which point turns red.</p>
-          <div id="attacks" class="attacks"></div>
-          <button id="reset-btn" class="ghost" data-i18n="h.reset">↺ Reset to the original</button>
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 data-i18n="h.heroTitle">A digital record is not proof</h1>
+        <p class="lead" data-i18n="h.heroLead">Provable Catch lets anyone check a small boat's catch, from the sea to the buyer. Change one number afterwards and it shows.</p>
+        <div class="hero-actions">
+          <button id="quick-demo" class="lamp" data-i18n="h.quick">Follow a catch in one click</button>
+          <a href="#route" data-i18n="h.seeHow">See who signs what</a>
         </div>
       </div>
-    </section>
-  </main>
 
-  <footer data-i18n="h.footer">
-    Demo for the Ocean Decade Conference 2027 Lightning Talk “From the Andes to the Ocean: Making Latin America's Catch Data Provable”.
-    Vessels, inspectors, exporter and keys are fictional. Testnet only: no real money, no real catch data.
+      <div class="slip" id="hero-slip">
+        <p class="slip-intro" data-i18n="h.slipIntro">Try to cheat. This catch was signed on the boat.</p>
+        <div class="plate">PU-21843-CM</div>
+        <dl>
+          <dt data-i18n="h.slipSpecies">Species</dt><dd data-i18n="h.slipSquid">Jumbo flying squid</dd>
+          <dt data-i18n="h.slipWeight">Weight</dt><dd class="slip-weight"><span id="hero-weight">120</span> kg</dd>
+        </dl>
+        <button id="hero-tamper" class="cheat" aria-pressed="false"></button>
+        <div class="compare" aria-live="polite">
+          <div class="side">
+            <h2 data-i18n="h.plainDb">Ordinary database</h2>
+            <p id="hero-plain"></p>
+          </div>
+          <div class="side proof">
+            <h2>Provable Catch</h2>
+            <p id="hero-proof"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="sea" viewBox="0 0 1200 110" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+      <g class="boat">
+        <path class="hull" d="M180 70h190l-24 26H204z"/>
+        <path class="trim" d="M180 70h190l-4 5H184z"/>
+        <path class="rig" d="M230 70V44h34v26M300 70V14M205 30l95-16 85 24"/>
+        <g class="lamps"><circle cx="215" cy="31" r="5"/><circle cx="244" cy="26" r="5"/><circle cx="273" cy="21" r="5"/><circle cx="328" cy="24" r="5"/><circle cx="356" cy="32" r="5"/></g>
+      </g>
+      <path class="wave" d="M0 92q30-10 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0v18H0z"/>
+    </svg>
+  </section>
+
+  <section class="route" id="route">
+    <h2 data-i18n="h.routeTitle">Three people sign. Anyone can check.</h2>
+    <p class="section-lead" data-i18n="h.routeLead">Each signature covers what came before it, so a lie added later breaks the chain.</p>
+    <ol class="stations">
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 30h38l-6 10H12zM24 30V7M24 9l13 17H24M20 14l-9 12h9"/></svg>
+        <h3 data-i18n="h.st1Title">At sea, the fisher signs</h3>
+        <p data-i18n="h.st1Does">The phone signs the boat, weight, position and time.</p>
+        <p class="stops" data-i18n="h.st1Stops">Stops unlicensed boats, fake positions and edited logbooks.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 42h28M14 42l3-18h14l3 18M24 24v-6M8 18h32M8 18l-4-8M40 18l4-8"/></svg>
+        <h3 data-i18n="h.st2Title">At the dock, the inspector signs</h3>
+        <p data-i18n="h.st2Does">They weigh the catch and sign the real weight.</p>
+        <p class="stops" data-i18n="h.st2Stops">Stops fish from another boat being mixed in.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h18l8 8v30H12zM30 5v8h8M18 22h14M18 29h14M18 36h7"/></svg>
+        <h3 data-i18n="h.st3Title">Before export, the exporter signs</h3>
+        <p data-i18n="h.st3Does">The certificate is signed and its fingerprint goes on a public ledger.</p>
+        <p class="stops" data-i18n="h.st3Stops">Stops inflated certificates and quiet edits.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M21 34a13 13 0 1 0 0-26 13 13 0 0 0 0 26zM31 31l12 12M15 21l4 4 8-9"/></svg>
+        <h3 data-i18n="h.st4Title">Anywhere, the buyer checks</h3>
+        <p data-i18n="h.st4Does">Five checks, each one green or red, in under a second.</p>
+        <p class="stops" data-i18n="h.st4Stops">No account and no special equipment.</p>
+      </li>
+    </ol>
+    <div class="honest">
+      <div>
+        <h3 data-i18n="h.publicTitle">What becomes public</h3>
+        <p data-i18n="h.publicText">Only a 32-byte fingerprint. No names, no positions, no prices.</p>
+      </div>
+      <div>
+        <h3 data-i18n="h.limitTitle">What it cannot do</h3>
+        <p data-i18n="h.limitText">It cannot know whether a number was true when it was typed. It shows who signed it and whether it changed afterwards.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo" id="demo">
+    <div class="demo-head">
+      <h2 data-i18n="h.demoTitle">Follow one catch yourself</h2>
+      <p class="section-lead" data-i18n="h.pill">Fictional boats and people on the Stellar test network. No real money.</p>
+    </div>
+
+    <nav class="steps" id="tabs">
+      <button data-tab="capture" class="active" data-i18n="h.tab1">1. At sea</button>
+      <button data-tab="landing" data-i18n="h.tab2">2. At the dock</button>
+      <button data-tab="anchor" data-i18n="h.tab3">3. Export</button>
+      <button data-tab="verify" data-i18n="h.tab4">4. Check</button>
+    </nav>
+
+    <main>
+      <!-- 1. CAPTURE -->
+      <div id="tab-capture" class="tab active">
+        <h3 data-i18n="h.captureTitle">Fisher's phone: log the catch and sign it</h3>
+        <p class="hint" data-i18n="h.captureHint">The vessel's device key signs the record the moment it is captured. Any later edit breaks the signature.</p>
+        <form id="capture-form" class="grid">
+          <label><span data-i18n="h.vessel">Boat</span> <select name="vesselId" id="vessel-select"></select></label>
+          <label><span data-i18n="h.species">Species (FAO code)</span> <select name="species" id="species-select"></select></label>
+          <label><span data-i18n="h.weight">Declared weight (kg)</span> <input name="weightKg" type="number" min="0.1" step="0.1" value="120" required /></label>
+          <label><span data-i18n="h.gear">Gear</span> <select name="gear">
+            <option value="jig (potera)" data-i18n="h.gearJig">jig (potera)</option><option value="longline (espinel)" data-i18n="h.gearLongline">longline (espinel)</option><option value="gillnet (cortina)" data-i18n="h.gearGillnet">gillnet (cortina)</option><option value="purse seine (cerco)" data-i18n="h.gearSeine">purse seine (cerco)</option>
+          </select></label>
+          <label><span data-i18n="h.catchTime">Catch time</span> <input name="catchTime" type="datetime-local" required /></label>
+          <fieldset class="span2">
+            <legend data-i18n="h.position">Position signed at capture</legend>
+            <div class="row">
+              <label><span data-i18n="h.lat">Latitude</span> <input name="lat" type="number" step="0.0001" value="-12.6200" /></label>
+              <label><span data-i18n="h.lon">Longitude</span> <input name="lon" type="number" step="0.0001" value="-77.0500" /></label>
+              <button type="button" id="use-gps" class="ghost" data-i18n="h.useGps">Use this phone's GPS</button>
+              <button type="button" id="use-demo-pos" class="ghost" data-i18n="h.demoPos">Demo: off Pucusana</button>
+            </div>
+            <small id="gps-status" class="muted"></small>
+          </fieldset>
+          <div class="span2"><button type="submit" class="primary" data-i18n="h.sign">Sign the catch</button></div>
+        </form>
+        <div id="capture-out" class="out"></div>
+      </div>
+
+      <!-- 2. LANDING -->
+      <div id="tab-landing" class="tab">
+        <h3 data-i18n="h.landingTitle">Inspector at the dock: weigh and co-sign</h3>
+        <p class="hint" data-i18n="h.landingHint">The inspector co-signs the fisher's record together with what was actually weighed at the dock.</p>
+        <div id="landing-summary" class="card muted">Sign a record in step 1 first.</div>
+        <form id="landing-form" class="grid">
+          <label><span data-i18n="h.inspector">Inspector</span> <select name="inspectorId" id="inspector-select"></select></label>
+          <label><span data-i18n="h.port">Landing port</span> <input name="port" value="Pucusana" required /></label>
+          <label><span data-i18n="h.landedWeight">Landed weight (kg)</span> <input name="landedWeightKg" type="number" min="0.1" step="0.1" required /></label>
+          <label><span data-i18n="h.landingTime">Landing time</span> <input name="landingTime" type="datetime-local" required /></label>
+          <div class="span2"><button type="submit" class="primary" data-i18n="h.cosign">Co-sign the landing</button></div>
+        </form>
+        <div id="landing-out" class="out"></div>
+      </div>
+
+      <!-- 3. CERTIFY & ANCHOR -->
+      <div id="tab-anchor" class="tab">
+        <h3 data-i18n="h.anchorTitle">Exporter: sign the certificate and publish its fingerprint</h3>
+        <p class="hint" data-i18n="h.anchorHint">Only a 32-byte SHA-256 fingerprint goes on the public ledger.</p>
+        <form id="cert-form" class="grid">
+          <label><span data-i18n="h.destination">Destination</span> <input name="destination" value="EU (Spain)" required /></label>
+          <label><span data-i18n="h.exporter">Exporter</span> <select name="exporterId" id="exporter-select"></select></label>
+          <label><span data-i18n="h.exportWeight">Export weight (kg)</span> <input name="exportWeightKg" type="number" min="0.1" step="0.1" required /></label>
+          <div class="span2 row">
+            <button type="submit" class="primary" data-i18n="h.attach">Sign the certificate</button>
+            <button type="button" id="anchor-btn" class="primary" disabled data-i18n="h.anchor">Publish fingerprint on Stellar testnet</button>
+          </div>
+        </form>
+        <div id="anchor-out" class="out"></div>
+      </div>
+
+      <!-- 4. VERIFY -->
+      <div id="tab-verify" class="tab">
+        <h3 data-i18n="h.verifyTitle">Buyer or inspector: check a catch</h3>
+        <p class="hint" data-i18n="h.verifyHint">Five places where a fishing record can be falsified.</p>
+
+        <div id="threat-line" class="threat-line"></div>
+        <div id="verdict" class="verdict" aria-live="polite"></div>
+        <div class="row check-actions">
+          <button id="verify-btn" class="primary" data-i18n="h.verifyBtn">Check this catch</button>
+          <button id="load-current" class="ghost" data-i18n="h.useCurrent">Use my catch from steps 1 to 3</button>
+        </div>
+
+        <div class="lab">
+          <h4 data-i18n="h.tamper">Now try to cheat</h4>
+          <p class="muted" data-i18n="h.tamperHint">Pick a trick and watch which point turns red.</p>
+          <div id="attacks" class="attacks"></div>
+          <button id="reset-btn" class="ghost" data-i18n="h.reset">Undo the trick</button>
+        </div>
+
+        <div id="findings" class="findings"></div>
+
+        <details class="raw">
+          <summary data-i18n="h.bundle">The signed data (JSON)</summary>
+          <textarea id="bundle-json" data-i18n-placeholder="h.bundlePh" spellcheck="false" placeholder="The current data appears here. You can also paste or load one."></textarea>
+          <div class="row">
+            <label class="ghost file"><span data-i18n="h.loadFile">Load file</span> <input type="file" id="file-in" accept="application/json,.json" hidden /></label>
+            <button id="download-btn" class="ghost" data-i18n="h.download">Download</button>
+          </div>
+        </details>
+      </div>
+    </main>
+  </section>
+
+  <footer>
+    <p data-i18n="h.footer">Open-source demo for the Ocean Decade Conference 2027 Lightning Talk “From the Andes to the Ocean: Making Latin America's Catch Data Provable”. Vessels, inspectors, exporter and keys are fictional. Testnet only: no real money, no real catch data.</p>
   </footer>
   <script type="module" src="/src/main.js"></script>
 </body>

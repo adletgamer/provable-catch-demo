@@ -23,6 +23,14 @@ beforeAll(async () => {
 });
 
 describe('UI flow', () => {
+  it('the home page example breaks the real signature when the weight is changed', () => {
+    expect($('#hero-proof').textContent).toContain('matches');
+    $('#hero-tamper').click();
+    expect($('#hero-weight').textContent).toBe('420');
+    expect($('#hero-slip').classList.contains('broken')).toBe(true);
+    $('#hero-tamper').click();
+    expect($('#hero-slip').classList.contains('broken')).toBe(false);
+  });
   it('quick demo signs, co-signs and certifies', async () => {
     $('#quick-demo').click();
     await flush();

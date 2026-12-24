@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+### Added
+- New home page: a signed catch you can try to alter, and an illustrated route from boat to buyer.
+- Optional configuration through `.env.local` (see `.env.example`).
+
+### Changed
+- Redesigned for phones, with self-hosted open-licence fonts and plainer labels.
+- The check screen runs as soon as you open it.
+
+### Fixed
+- The check screen could keep showing an older version of the catch.
+- Clear message when Friendbot is rate limiting.
+
 ## 0.2.0
 
 ### Changed

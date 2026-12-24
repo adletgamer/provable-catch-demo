@@ -1,4 +1,8 @@
+import '@fontsource/atkinson-hyperlegible/400.css';
+import '@fontsource/atkinson-hyperlegible/700.css';
+import '@fontsource-variable/big-shoulders';
 import './style.css';
+import { initHero } from './hero.js';
 import QRCode from 'qrcode';
 import { buildRegistry } from './core/registry.js';
 import { SPECIES, makeRecord, fisherSign, inspectorCosign, attachCertificate, fingerprint } from './core/bundle.js';
@@ -16,6 +20,7 @@ const LANG_STORE = 'pcd.lang';
 setLang(detectLang(location.search, localStorage.getItem(LANG_STORE), navigator.languages ?? []));
 document.documentElement.lang = getLang();
 translateDom(document);
+initHero(document);
 for (const [code, name] of Object.entries(LANGS)) {
   $('#lang').insertAdjacentHTML('beforeend', `<option value="${code}"${code === getLang() ? ' selected' : ''}>${name}</option>`);
 }
@@ -28,6 +33,7 @@ $('#lang').addEventListener('change', (e) => {
 
 let bundle = load();          // the bundle being built in steps 1-3
 let original = null;          // the last bundle loaded into the verifier, before any attack
+let loadedFrom = null;        // which version of `bundle` the verifier last picked up
 
 // ---------- helpers ----------
 // Bundles saved by an older format version are dropped rather than shown as forged.
@@ -44,7 +50,12 @@ function showTab(name) {
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
   if (name === 'landing') renderLandingSummary();
   if (name === 'anchor') renderAnchorState();
-  if (name === 'verify' && bundle && !$('#bundle-json').value) loadIntoVerifier(bundle);
+  // Entering the check screen shows the latest catch and checks it straight away.
+  if (name === 'verify' && bundle && JSON.stringify(bundle) !== loadedFrom) {
+    loadedFrom = JSON.stringify(bundle);
+    loadIntoVerifier(bundle);
+    if (bundle.inspectorSig) runVerify();
+  }
 }
 $('#tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
 
@@ -99,7 +110,7 @@ function capture() {
   bundle = fisherSign(record, vessel._demoKey);
   const took = ms(t0);
   save();
-  original = null; $('#bundle-json').value = '';
+  original = null; loadedFrom = null; $('#bundle-json').value = '';
   $('#landing-form').landedWeightKg.value = ''; $('#landing-form').landingTime.value = '';
   $('#cert-form').exportWeightKg.value = '';
   $('#landing-out').innerHTML = ''; $('#anchor-out').innerHTML = '';
@@ -295,6 +306,7 @@ $('#quick-demo').addEventListener('click', async () => {
   renderLandingSummary(); cosign();
   const c = $('#cert-form'); c.exportWeightKg.value = ''; renderAnchorState(); certify();
   showTab('anchor');
+  $('#demo').scrollIntoView?.();
 });
 
 // restore state after a reload

@@ -16,7 +16,7 @@ Working demo for a Lightning Talk proposal at the UN Ocean Decade Conference 202
 
 ### What it shows
 
-A digital catch record is not proof. Anyone who controls the database can edit it later. This demo shows the alternative in four screens:
+A digital catch record is not proof. Anyone who controls the database can edit it later. The home page shows it with one signed catch you can try to alter; then you can follow a catch through four screens:
 
 | Step | Who | What happens |
 |---|---|---|
@@ -48,7 +48,7 @@ Requirements: Node.js 20.19 or later.
 ```bash
 npm install
 npm run dev          # open http://localhost:5173
-npm test             # 30 tests: crypto, the five checks, every attack, the UI flow
+npm test             # 36 tests: crypto, the five checks, every attack, the UI flow
 npm run e2e          # real round trip on Stellar testnet (needs internet)
 ```
 
@@ -62,21 +62,31 @@ Internet is needed only for step 3 (anchoring) and for the on-chain part of chec
 
 ### Live demo script (about 60 seconds)
 
-1. Press **⚡ Quick demo**. It signs a 120 kg jumbo squid record from the vessel PU-21843-CM off Pucusana, co-signs a 117.6 kg landing and attaches a 111 kg EU certificate.
-2. Press **⛓️ Anchor on Stellar testnet**. Show the QR: the audience can scan it and see the transaction on Stellar Expert.
-3. Go to **4 · Verify** and press **🔎 Verify**: five green points, "VERIFIED".
-4. In the Tamper lab, press **"Edit the logbook: +300 kg"**. Say: *"Someone with database access adds 300 kilos after the trip."* Points 3, 4 and 5 go red.
-5. Press **"Forge … re-sign with a stolen phone"**. Say: *"Now they re-sign it so the signature looks valid."* Point 1 goes red: the key is not the boat's.
-6. Press **"Inflate the export certificate"**. Point 5 goes red: the certificate claims more than was landed, and the fingerprint no longer matches the chain.
-7. Press **↺ Reset**: green again. Close with: *"The chain doesn't make data true. Signing at the point of capture does. The chain makes it impossible to change quietly afterwards."*
+1. On the home page, press **Change the weight to 420 kg**. Say: *"A plain database just saves it. Here the boat's signature breaks."* Press **Put the real weight back**.
+2. Press **Follow a catch in one click**. It signs a 120 kg jumbo squid record from the vessel PU-21843-CM off Pucusana, co-signs a 117.6 kg landing and signs a 111 kg EU certificate.
+3. Press **Publish fingerprint on Stellar testnet**. Show the QR: the audience can scan it and see the transaction on Stellar Expert.
+4. Open **4. Check**. It checks straight away: five green points, "VERIFIED".
+5. Under *Now try to cheat*, press **Forge … re-sign with a stolen phone**. Say: *"They re-sign it so the signature looks valid."* Point 1 goes red: the key is not the boat's.
+6. Press **Inflate the export certificate**. Point 5 goes red.
+7. Press **Undo the trick**: green again. Close with: *"The chain doesn't make data true. Signing at the point of capture does. The chain makes it impossible to change quietly afterwards."*
 
-Backup if the venue has no internet: anchor once beforehand, press **⬇ Download** to save the bundle, and use **Load file…** on stage. Points 1 to 4 and the fingerprint check still work offline; the on-chain lookup shows as a warning instead of a failure.
+Backup if the venue has no internet: anchor once beforehand, open **The signed data (JSON)**, press **Download**, and use **Load file** on stage. Points 1 to 4 and the fingerprint check still work offline; the on-chain lookup shows as a warning instead of a failure.
 
 ### What is real and what is simulated
 
 - **Real:** Ed25519 and ML-DSA-65 signatures, SHA-256 fingerprints, canonical JSON, Stellar testnet transactions and lookups, all five checks.
 - **Simulated:** the licence, inspector and exporter register (three fictional vessels, two inspectors and one exporter, with keys derived from fixed seeds so the demo works the same on every machine), the authorised zone (a coarse polygon of Peru's sea, **not a legal boundary**), and the EU CATCH certificate (a few fields, not the real system).
 - **Not production:** keys live in the browser. A real deployment keeps the vessel key in the phone's secure hardware, issues it through the fishing authority (in Peru, PRODUCE), and would integrate with existing systems such as TrazApp and SITRAPESCA instead of replacing them.
+
+### Configuration (optional)
+
+The demo runs with no configuration and needs no secrets: each browser creates its own testnet anchoring account. To change the endpoints, copy `.env.example` to `.env.local`:
+
+```bash
+cp .env.example .env.local
+```
+
+`VITE_*` values are public in the built site, so never put secrets in them. If you change the Horizon or Friendbot URL in a deployment, also update `connect-src` in `vercel.json`.
 
 ### Project layout
 
@@ -90,6 +100,8 @@ src/core/tamper.js     the Tamper lab attacks
 src/core/stellar.js    anchoring and lookup on Stellar testnet
 scripts/e2e-testnet.mjs  real round trip on Stellar testnet
 src/main.js            the four-screen UI
+src/hero.js            the alterable example on the home page
+src/i18n/              English, Spanish and Portuguese text
 docs/threat-model.md   the five points in more detail
 docs/roadmap.md        from demo to pilot, Jan to Apr 2027
 ```
@@ -100,7 +112,7 @@ docs/roadmap.md        from demo to pilot, Jan to Apr 2027
 
 ### Qué muestra
 
-Un registro de pesca digital no es una prueba: quien controla la base de datos puede editarlo después. Esta demo muestra la alternativa en cuatro pantallas:
+Un registro de pesca digital no es una prueba: quien controla la base de datos puede editarlo después. La portada lo muestra con una captura firmada que puedes intentar alterar; después puedes seguir una captura por cuatro pantallas:
 
 | Paso | Quién | Qué pasa |
 |---|---|---|
@@ -132,7 +144,7 @@ Necesitas Node.js 20.19 o más reciente.
 ```bash
 npm install
 npm run dev          # abre http://localhost:5173
-npm test             # 30 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
+npm test             # 36 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
 npm run e2e          # ida y vuelta real en la testnet de Stellar (necesita internet)
 ```
 
@@ -146,15 +158,17 @@ Solo necesitas internet en el paso 3 (anclar) y en la parte en cadena del cheque
 
 ### Guion de la demo en vivo (unos 60 segundos)
 
-1. Presiona **⚡ Quick demo**. Firma un registro de 120 kg de pota del barco PU-21843-CM frente a Pucusana, co-firma un desembarque de 117.6 kg y adjunta un certificado de 111 kg para la UE.
-2. Presiona **⛓️ Anchor on Stellar testnet**. Muestra el QR: el público puede escanearlo y ver la transacción en Stellar Expert.
-3. Ve a **4 · Verify** y presiona **🔎 Verify**: cinco puntos verdes, "VERIFIED".
-4. En el Tamper lab, presiona **"Edit the logbook: +300 kg"**. Di: *"Alguien con acceso a la base de datos suma 300 kilos después del viaje."* Los puntos 3, 4 y 5 se ponen en rojo.
-5. Presiona **"Forge … re-sign with a stolen phone"**. Di: *"Ahora lo vuelven a firmar para que la firma parezca válida."* El punto 1 se pone rojo: la llave no es la del barco.
-6. Presiona **"Inflate the export certificate"**. El punto 5 se pone rojo: el certificado declara más de lo desembarcado y la huella ya no coincide con la cadena.
-7. Presiona **↺ Reset**: todo verde otra vez. Cierra con: *"La cadena no hace que el dato sea verdad. Firmar en el punto de captura sí. La cadena hace imposible cambiarlo en silencio después."*
+Abre la página con `?lang=es`.
 
-Plan B si no hay internet en la sala: ancla una vez antes, presiona **⬇ Download** para guardar el paquete y usa **Load file…** en el escenario. Los puntos 1 a 4 y la comparación de huella siguen funcionando sin conexión; la consulta en cadena aparece como advertencia, no como falla.
+1. En la portada, presiona **Cambiar el peso a 420 kg**. Di: *"Una base de datos común simplemente lo guarda. Aquí la firma del barco se rompe."* Presiona **Devolver el peso real**.
+2. Presiona **Seguir una captura con un clic**. Firma 120 kg de pota del barco PU-21843-CM frente a Pucusana, co-firma un desembarque de 117.6 kg y firma un certificado de 111 kg para la UE.
+3. Presiona **Publicar la huella en Stellar testnet**. Muestra el QR: el público puede escanearlo y ver la transacción en Stellar Expert.
+4. Abre **4. Comprobar**. Revisa de inmediato: cinco puntos verdes, "VERIFICADO".
+5. En *Ahora intenta hacer trampa*, presiona **Falsificar … con un celular robado**. Di: *"Lo vuelven a firmar para que la firma parezca válida."* El punto 1 se pone rojo: la llave no es la del barco.
+6. Presiona **Inflar el certificado de exportación**. El punto 5 se pone rojo.
+7. Presiona **Deshacer la trampa**: todo verde otra vez. Cierra con: *"La cadena no hace que el dato sea verdad. Firmar en el punto de captura sí. La cadena hace imposible cambiarlo en silencio después."*
+
+Plan B si no hay internet en la sala: ancla una vez antes, abre **Los datos firmados (JSON)**, presiona **Descargar** y usa **Cargar archivo** en el escenario. Los puntos 1 a 4 y la comparación de huella siguen funcionando sin conexión; la consulta en cadena aparece como advertencia, no como falla.
 
 ### Qué es real y qué es simulado
 
@@ -165,4 +179,4 @@ Plan B si no hay internet en la sala: ancla una vez antes, presiona **⬇ Downlo
 
 ---
 
-MIT License (see LICENSE). Vessels, inspectors, exporter and keys are fictional. Testnet only.
+MIT License (see LICENSE). Fonts: Atkinson Hyperlegible and Big Shoulders, under the SIL Open Font License. Vessels, inspectors, exporter and keys are fictional. Testnet only.

@@ -9,7 +9,7 @@ The demo is set up for Peru. To try it for another country or fishery, change:
 | Species codes (FAO ASFIS) | `src/core/bundle.js` (`SPECIES`) |
 | FAO major fishing area (Peru is 87) | `src/core/bundle.js` (`faoArea`) |
 | Weight tolerance and maximum trip length | `src/core/verify.js` |
-| Demo position and gear types | `src/main.js`, `index.html` |
+| Demo position, gear types and the home page example | `src/main.js`, `src/hero.js`, `index.html` |
 | Language | `src/i18n/` |
 
 Then run `npm test`. Some tests use the Peruvian examples and need updating with them.

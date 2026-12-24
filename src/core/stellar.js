@@ -4,10 +4,27 @@
 
 import { Horizon, Keypair, TransactionBuilder, Networks, Operation, Memo, BASE_FEE } from '@stellar/stellar-sdk';
 
-export const HORIZON_URL = 'https://horizon-testnet.stellar.org';
-export const FRIENDBOT_URL = 'https://friendbot.stellar.org';
+// Endpoints can be overridden with VITE_* variables (see .env.example). The Vite
+// build and Vitest expose them on import.meta.env; plain Node scripts have only
+// process.env. The network is deliberately not configurable: this demo is TESTNET ONLY.
+const env = import.meta.env
+  ? {
+      horizon: import.meta.env.VITE_HORIZON_URL,
+      friendbot: import.meta.env.VITE_FRIENDBOT_URL,
+      explorer: import.meta.env.VITE_STELLAR_EXPLORER_URL,
+    }
+  : {
+      horizon: process.env.VITE_HORIZON_URL,
+      friendbot: process.env.VITE_FRIENDBOT_URL,
+      explorer: process.env.VITE_STELLAR_EXPLORER_URL,
+    };
+const baseUrl = (value, fallback) => (value?.trim() || fallback).replace(/\/+$/, '');
+
+export const HORIZON_URL = baseUrl(env.horizon, 'https://horizon-testnet.stellar.org');
+export const FRIENDBOT_URL = baseUrl(env.friendbot, 'https://friendbot.stellar.org');
+const EXPLORER_URL = baseUrl(env.explorer, 'https://stellar.expert/explorer/testnet');
 export const NETWORK = 'Stellar testnet';
-export const explorerTxUrl = (hash) => `https://stellar.expert/explorer/testnet/tx/${hash}`;
+export const explorerTxUrl = (hash) => `${EXPLORER_URL}/tx/${hash}`;
 
 const STORAGE_KEY = 'pcd.anchorAccount';
 
@@ -27,8 +44,16 @@ async function ensureFunded(server, publicKey) {
   } catch (e) {
     if (e?.response?.status !== 404 && e?.name !== 'NotFoundError') throw e;
     const r = await fetch(`${FRIENDBOT_URL}?addr=${encodeURIComponent(publicKey)}`);
-    if (!r.ok) throw new Error(`Friendbot could not fund the testnet account (HTTP ${r.status})`);
-    return await server.loadAccount(publicKey);
+    // Load even if Friendbot refused: it does so for an account that already exists.
+    try {
+      return await server.loadAccount(publicKey);
+    } catch (loadError) {
+      if (r.ok) throw loadError;
+      if (r.status === 429) {
+        throw new Error('Friendbot is rate limiting requests (HTTP 429). Wait a minute, then try again.');
+      }
+      throw new Error(`Friendbot could not fund the testnet account (HTTP ${r.status})`);
+    }
   }
 }
 
