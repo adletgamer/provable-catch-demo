@@ -11,6 +11,7 @@ body { margin: 0; }
 .sub { margin: .2rem 0 0; opacity: .85; }
 .top-actions { display: flex; gap: .6rem; align-items: center; }
 .pill { font-size: .8rem; padding: .25rem .6rem; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; }
+.lang { padding: .3rem .5rem; font-size: .85rem; }
 .top .ghost { color: #fff; border-color: rgba(255,255,255,.6); }
 .steps { display: flex; gap: .25rem; padding: .5rem 1.5rem 0; background: var(--sea-2); overflow-x: auto; }
 .steps button { border: 0; background: transparent; color: #cfe3ec; padding: .7rem 1rem; font-size: 1rem; cursor: pointer;

@@ -1,6 +1,6 @@
 {
   "name": "provable-catch-demo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MVP: sign catch records at capture, co-sign at landing, anchor fingerprints on Stellar testnet, verify the five points where a record can be falsified",
   "scripts": {
     "dev": "vite",
@@ -26,5 +26,25 @@
   "type": "module",
   "engines": {
     "node": ">=20.19"
-  }
+  },
+  "overrides": {
+    "axios": "^1.23.0"
+  },
+  "author": "AlejandraCV01",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adletgamer/provable-catch-demo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adletgamer/provable-catch-demo/issues"
+  },
+  "keywords": [
+    "fisheries",
+    "traceability",
+    "iuu-fishing",
+    "stellar",
+    "post-quantum",
+    "latin-america",
+    "ocean-decade"
+  ]
 }

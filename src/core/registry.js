@@ -24,6 +24,9 @@ const SPEC = {
     { id: 'INSP-PUC-01', name: 'Landing inspector, Pucusana (demo)', suite: 'ed25519' },
     { id: 'INSP-PAI-02', name: 'Landing inspector, Paita (demo)', suite: 'ml-dsa-65' },
   ],
+  exporters: [
+    { id: 'EXP-DEMO-01', name: 'Exportadora Demo SAC', suite: 'ed25519' },
+  ],
 };
 
 export const ZONES = { PERU_SEA_DEMO };
@@ -42,7 +45,12 @@ export function buildRegistry() {
     const key = demoKey(i.suite, 'inspector/' + i.id);
     inspectors[i.id] = { ...i, publicKey: key.publicKey, _demoKey: key };
   }
-  cache = { vessels, inspectors };
+  const exporters = {};
+  for (const e of SPEC.exporters) {
+    const key = demoKey(e.suite, 'exporter/' + e.id);
+    exporters[e.id] = { ...e, publicKey: key.publicKey, _demoKey: key };
+  }
+  cache = { vessels, inspectors, exporters };
   return cache;
 }
 

@@ -5,16 +5,33 @@ import { SPECIES, makeRecord, fisherSign, inspectorCosign, attachCertificate, fi
 import { SUITES } from './core/crypto.js';
 import { verifyBundle, POINTS } from './core/verify.js';
 import { ATTACKS } from './core/tamper.js';
+import { FORMAT } from './core/bundle.js';
+import { LANGS, t, setLang, getLang, detectLang, translateDom } from './i18n/index.js';
 
 const $ = (s) => document.querySelector(s);
 const reg = buildRegistry();
 const STORE = 'pcd.currentBundle';
+const LANG_STORE = 'pcd.lang';
+
+setLang(detectLang(location.search, localStorage.getItem(LANG_STORE), navigator.languages ?? []));
+document.documentElement.lang = getLang();
+translateDom(document);
+for (const [code, name] of Object.entries(LANGS)) {
+  $('#lang').insertAdjacentHTML('beforeend', `<option value="${code}"${code === getLang() ? ' selected' : ''}>${name}</option>`);
+}
+$('#lang').addEventListener('change', (e) => {
+  localStorage.setItem(LANG_STORE, e.target.value);
+  const url = new URL(location.href);
+  url.searchParams.set('lang', e.target.value);
+  location.assign(url);
+});
 
 let bundle = load();          // the bundle being built in steps 1-3
 let original = null;          // the last bundle loaded into the verifier, before any attack
 
 // ---------- helpers ----------
-function load() { try { return JSON.parse(localStorage.getItem(STORE)) ?? null; } catch { return null; } }
+// Bundles saved by an older format version are dropped rather than shown as forged.
+function load() { try { const b = JSON.parse(localStorage.getItem(STORE)); return b?.format === FORMAT ? b : null; } catch { return null; } }
 function save() { localStorage.setItem(STORE, JSON.stringify(bundle)); }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (s, n = 18) => (s && s.length > n ? s.slice(0, n) + '…' : s);
@@ -34,7 +51,7 @@ $('#tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) showTab(
 // ---------- selects ----------
 for (const v of Object.values(reg.vessels)) {
   $('#vessel-select').insertAdjacentHTML('beforeend',
-    `<option value="${v.id}">${v.id} · ${esc(v.name)} · ${SUITES[v.suite].label}${v.licence !== 'active' ? ' · licence ' + v.licence : ''}</option>`);
+    `<option value="${v.id}">${v.id} · ${esc(v.name)} · ${SUITES[v.suite].label}${v.licence !== 'active' ? ' · ' + t('ui.licence', { status: v.licence }) : ''}</option>`);
 }
 for (const [code, name] of Object.entries(SPECIES)) {
   $('#species-select').insertAdjacentHTML('beforeend', `<option value="${code}">${code} · ${esc(name)}</option>`);
@@ -42,26 +59,29 @@ for (const [code, name] of Object.entries(SPECIES)) {
 for (const i of Object.values(reg.inspectors)) {
   $('#inspector-select').insertAdjacentHTML('beforeend', `<option value="${i.id}">${i.id} · ${esc(i.name)} · ${SUITES[i.suite].label}</option>`);
 }
+for (const x of Object.values(reg.exporters)) {
+  $('#exporter-select').insertAdjacentHTML('beforeend', `<option value="${x.id}">${x.id} · ${esc(x.name)}</option>`);
+}
 $('#capture-form').catchTime.value = localNow();
 
 // ---------- 1. capture ----------
 function setDemoPosition() {
   const f = $('#capture-form');
   f.lat.value = '-12.6200'; f.lon.value = '-77.0500';
-  $('#gps-status').textContent = 'Demo position: about 15 km off Pucusana, Lima.';
+  $('#gps-status').textContent = t('ui.demoPos');
 }
 $('#use-demo-pos').addEventListener('click', setDemoPosition);
 $('#use-gps').addEventListener('click', () => {
   const st = $('#gps-status');
-  if (!navigator.geolocation) { st.textContent = 'This browser has no GPS access. Use the demo position.'; return; }
-  st.textContent = 'Asking the phone for its position…';
+  if (!navigator.geolocation) { st.textContent = t('ui.noGpsSupport'); return; }
+  st.textContent = t('ui.asking');
   navigator.geolocation.getCurrentPosition(
     (p) => {
       const f = $('#capture-form');
       f.lat.value = p.coords.latitude.toFixed(4); f.lon.value = p.coords.longitude.toFixed(4);
-      st.textContent = `GPS fix, accuracy ±${Math.round(p.coords.accuracy)} m. On land this will be outside the fishing zone, which the verifier will flag.`;
+      st.textContent = t('ui.gpsFix', { m: Math.round(p.coords.accuracy) });
     },
-    (err) => { st.textContent = `No GPS fix (${err.message}). Use the demo position.`; },
+    (err) => { st.textContent = t('ui.noFix', { error: err.message }); },
     { enableHighAccuracy: true, timeout: 8000 },
   );
 });
@@ -85,13 +105,13 @@ function capture() {
   $('#landing-out').innerHTML = ''; $('#anchor-out').innerHTML = '';
   $('#capture-out').innerHTML = `
     <div class="card ok">
-      <b>Signed at capture</b> by ${vessel.id} with ${SUITES[vessel.suite].label} in ${took}.
+      ${t('ui.signed', { id: vessel.id, suite: SUITES[vessel.suite].label, took })}
       <dl>
-        <dt>Record</dt><dd>${record.recordId} · ${record.species.asfis} · ${record.declaredWeightKg} kg</dd>
-        <dt>Device key</dt><dd><code>${bundle.fisherSig.keyId}</code></dd>
-        <dt>Signature</dt><dd><code>${short(bundle.fisherSig.sig, 48)}</code> (${atob(bundle.fisherSig.sig).length} bytes)</dd>
+        <dt>${t('ui.record')}</dt><dd>${record.recordId} · ${record.species.asfis} · ${record.declaredWeightKg} kg</dd>
+        <dt>${t('ui.deviceKey')}</dt><dd><code>${bundle.fisherSig.keyId}</code></dd>
+        <dt>${t('ui.signature')}</dt><dd><code>${short(bundle.fisherSig.sig, 48)}</code> (${atob(bundle.fisherSig.sig).length} bytes)</dd>
       </dl>
-      <button class="primary" data-go="landing">Next: landing →</button>
+      <button class="primary" data-go="landing">${t('ui.nextLanding')}</button>
     </div>`;
 }
 $('#capture-form').addEventListener('submit', (e) => { e.preventDefault(); capture(); });
@@ -99,10 +119,10 @@ $('#capture-form').addEventListener('submit', (e) => { e.preventDefault(); captu
 // ---------- 2. landing ----------
 function renderLandingSummary() {
   const box = $('#landing-summary');
-  if (!bundle) { box.textContent = 'Sign a record in step 1 first.'; box.className = 'card muted'; return; }
+  if (!bundle) { box.textContent = t('ui.signFirst'); box.className = 'card muted'; return; }
   const r = bundle.record;
   box.className = 'card';
-  box.innerHTML = `Record <b>${r.recordId}</b>: ${r.vesselId}, ${esc(r.species.name)}, <b>${r.declaredWeightKg} kg</b> declared at sea.`;
+  box.innerHTML = t('ui.summary', { id: esc(r.recordId), vessel: esc(r.vesselId), species: esc(r.species.name), kg: esc(r.declaredWeightKg) });
   const f = $('#landing-form');
   if (!f.landedWeightKg.value) f.landedWeightKg.value = Math.round(r.declaredWeightKg * 0.98 * 10) / 10;
   if (!f.landingTime.value) f.landingTime.value = localNow();
@@ -114,7 +134,7 @@ function renderLandingSummary() {
   }
 }
 function cosign() {
-  if (!bundle?.fisherSig) { alert('Sign a record in step 1 first.'); return; }
+  if (!bundle?.fisherSig) { alert(t('ui.signFirst')); return; }
   const f = $('#landing-form');
   const insp = reg.inspectors[f.inspectorId.value];
   const t0 = performance.now();
@@ -124,9 +144,8 @@ function cosign() {
   const took = ms(t0);
   save();
   $('#landing-out').innerHTML = `
-    <div class="card ok"><b>Co-signed</b> by ${insp.id} (${SUITES[insp.suite].label}) in ${took}:
-      ${bundle.landing.landedWeightKg} kg weighed at ${esc(bundle.landing.port)}.
-      <br><button class="primary" data-go="anchor">Next: certify &amp; anchor →</button></div>`;
+    <div class="card ok">${t('ui.cosigned', { id: insp.id, suite: SUITES[insp.suite].label, took, kg: bundle.landing.landedWeightKg, port: esc(bundle.landing.port) })}
+      <br><button class="primary" data-go="anchor">${t('ui.nextAnchor')}</button></div>`;
 }
 $('#landing-form').addEventListener('submit', (e) => { e.preventDefault(); cosign(); });
 
@@ -138,12 +157,13 @@ function renderAnchorState() {
   if (bundle?.anchor) renderAnchored();
 }
 function certify() {
-  if (!bundle?.inspectorSig) { alert('Co-sign the landing in step 2 first.'); return; }
+  if (!bundle?.inspectorSig) { alert(t('ui.cosignFirst')); return; }
   const f = $('#cert-form');
-  const { anchor, ...rest } = bundle;
-  bundle = attachCertificate(rest, { destination: f.destination.value, exporter: f.exporter.value, exportWeightKg: f.exportWeightKg.value });
+  const { anchor, exporterSig, ...rest } = bundle;
+  const exporter = reg.exporters[f.exporterId.value];
+  bundle = attachCertificate(rest, { destination: f.destination.value, exporterId: exporter.id, exportWeightKg: f.exportWeightKg.value }, exporter._demoKey);
   save();
-  $('#anchor-out').innerHTML = `<div class="card">Certificate attached. Fingerprint to anchor:<br><code class="wrap">${fingerprint(bundle)}</code></div>`;
+  $('#anchor-out').innerHTML = `<div class="card">${t('ui.certAttached')}<br><code class="wrap">${fingerprint(bundle)}</code></div>`;
   $('#anchor-btn').disabled = false;
 }
 $('#cert-form').addEventListener('submit', (e) => { e.preventDefault(); certify(); });
@@ -152,7 +172,7 @@ async function anchor() {
   const btn = $('#anchor-btn');
   btn.disabled = true;
   const fp = fingerprint(bundle);
-  $('#anchor-out').innerHTML = `<div class="card">Sending fingerprint <code>${short(fp, 20)}</code> to Stellar testnet… (the first time, Friendbot funds a free test account)</div>`;
+  $('#anchor-out').innerHTML = `<div class="card">${t('ui.sending', { fp: short(fp, 20) })}</div>`;
   try {
     const { anchorFingerprint } = await import('./core/stellar.js');
     const t0 = performance.now();
@@ -163,8 +183,7 @@ async function anchor() {
   } catch (e) {
     console.error(e);
     const detail = e?.response?.data?.extras?.result_codes ? JSON.stringify(e.response.data.extras.result_codes) : (e?.message ?? e);
-    $('#anchor-out').innerHTML = `<div class="card bad"><b>Could not anchor.</b> ${esc(detail)}<br>
-      Check the internet connection and try again. You can still verify points 1 to 4 offline.</div>`;
+    $('#anchor-out').innerHTML = `<div class="card bad">${t('ui.anchorFailed', { detail: esc(detail) })}</div>`;
     btn.disabled = false;
   }
 }
@@ -177,14 +196,14 @@ async function renderAnchored() {
   $('#anchor-out').innerHTML = `
     <div class="card ok anchored">
       <div>
-        <b>Anchored on Stellar testnet</b>${bundle.anchor.anchoredIn ? ' in ' + bundle.anchor.anchoredIn : ''}.
+        ${t('ui.anchored', { took: esc(bundle.anchor.anchoredIn ?? '') })}
         <dl>
-          <dt>Fingerprint</dt><dd><code class="wrap">${bundle.anchor.fingerprint}</code></dd>
-          <dt>Transaction</dt><dd><a href="${url}" target="_blank" rel="noopener"><code>${short(bundle.anchor.txHash, 24)}</code></a> · ledger ${bundle.anchor.ledger}</dd>
+          <dt>${t('ui.fingerprint')}</dt><dd><code class="wrap">${bundle.anchor.fingerprint}</code></dd>
+          <dt>${t('ui.transaction')}</dt><dd><a href="${url}" target="_blank" rel="noopener"><code>${short(bundle.anchor.txHash, 24)}</code></a> · ledger ${bundle.anchor.ledger}</dd>
         </dl>
-        <button class="primary" data-go="verify">Next: verify →</button>
+        <button class="primary" data-go="verify">${t('ui.nextVerify')}</button>
       </div>
-      <figure><img src="${qr}" alt="QR code to the transaction on Stellar Expert" /><figcaption>Scan to see it on-chain</figcaption></figure>
+      <figure><img src="${qr}" alt="QR code to the transaction on Stellar Expert" /><figcaption>${t('ui.scan')}</figcaption></figure>
     </div>`;
   $('#anchor-btn').disabled = true;
 }
@@ -208,9 +227,9 @@ function loadIntoVerifier(b) {
 let lastLookup = { hash: null, result: null };
 async function runVerify() {
   let b;
-  try { b = JSON.parse($('#bundle-json').value); } catch (e) { alert('The bundle is not valid JSON: ' + e.message); return; }
+  try { b = JSON.parse($('#bundle-json').value); } catch (e) { alert(t('ui.badJson', { error: e.message })); return; }
   if (!original) original = JSON.parse(JSON.stringify(b));
-  $('#verdict').innerHTML = '<div class="banner idle">Verifying…</div>';
+  $('#verdict').innerHTML = `<div class="banner idle">${t('ui.verifying')}</div>`;
   let lookup;
   if (b.anchor?.txHash) {
     if (lastLookup.hash === b.anchor.txHash) lookup = lastLookup.result;
@@ -221,28 +240,25 @@ async function runVerify() {
     }
   }
   const t0 = performance.now();
-  const r = verifyBundle(b, reg, lookup);
+  let r;
+  try { r = verifyBundle(b, reg, lookup); } catch { $('#verdict').innerHTML = ''; alert(t('ui.badBundle')); return; }
   const took = ms(t0);
   drawLine(r.points);
-  const text = {
-    verified: '✅ VERIFIED: all five points check out.',
-    incomplete: '⚠️ NOT FULLY PROVEN: nothing is forged, but something is missing.',
-    tampered: '🚩 TAMPERING DETECTED',
-  }[r.verdict];
-  $('#verdict').innerHTML = `<div class="banner ${r.verdict}">${text}<small>checked in ${took}${lookup ? ' + on-chain lookup' : ''}</small></div>`;
+  const text = t(`ui.${r.verdict}`);
+  $('#verdict').innerHTML = `<div class="banner ${r.verdict}">${text}<small>${t('ui.checkedIn', { took })} ${lookup ? t('ui.withLookup') : ''}</small></div>`;
   $('#findings').innerHTML = r.points.map((p) => `
     <div class="finding ${p.status}">
-      <h4>${p.id}. ${esc(p.title)} <span class="tag ${p.status}">${p.status}</span></h4>
+      <h4>${p.id}. ${esc(p.title)} <span class="tag ${p.status}">${t(`ui.${p.status}`)}</span></h4>
       <p class="muted">${esc(p.threat)}</p>
       <ul>${p.findings.map((f) => `<li class="${f.status}">${esc(f.text)}</li>`).join('')}</ul>
     </div>`).join('');
 }
 $('#verify-btn').addEventListener('click', runVerify);
-$('#load-current').addEventListener('click', () => { if (bundle) loadIntoVerifier(bundle); else alert('No bundle yet: start at step 1.'); });
+$('#load-current').addEventListener('click', () => { if (bundle) loadIntoVerifier(bundle); else alert(t('ui.noBundle')); });
 $('#reset-btn').addEventListener('click', () => { if (original) { $('#bundle-json').value = JSON.stringify(original, null, 2); runVerify(); } });
 $('#file-in').addEventListener('change', async (e) => {
   const file = e.target.files[0]; if (!file) return;
-  try { loadIntoVerifier(JSON.parse(await file.text())); runVerify(); } catch (err) { alert('Could not read that file: ' + err.message); }
+  try { loadIntoVerifier(JSON.parse(await file.text())); runVerify(); } catch (err) { alert(t('ui.badFile', { error: err.message })); }
 });
 $('#download-btn').addEventListener('click', () => {
   const text = $('#bundle-json').value || JSON.stringify(bundle, null, 2);
@@ -256,11 +272,11 @@ $('#attacks').innerHTML = ATTACKS.map((a) =>
   `<button class="attack" data-attack="${a.id}"><span class="pt">${a.point}</span>${esc(a.label)}</button>`).join('');
 $('#attacks').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-attack]'); if (!btn) return;
-  if (!original) { alert('Load and verify a bundle first.'); return; }
+  if (!original) { alert(t('ui.verifyFirst')); return; }
   const atk = ATTACKS.find((a) => a.id === btn.dataset.attack);
   try {
     $('#bundle-json').value = JSON.stringify(atk.run(original), null, 2);
-  } catch (err) { alert('This attack needs a complete bundle (landing and certificate): ' + err.message); return; }
+  } catch (err) { alert(t('ui.incompleteAttack', { error: err.message })); return; }
   runVerify();
 });
 
@@ -283,5 +299,5 @@ $('#quick-demo').addEventListener('click', async () => {
 
 // restore state after a reload
 if (bundle?.record) {
-  $('#capture-out').innerHTML = `<div class="card">Restored record <b>${bundle.record.recordId}</b> from this browser. Sign a new one to start over.</div>`;
+  $('#capture-out').innerHTML = `<div class="card">${t('ui.restored', { id: esc(bundle.record.recordId) })}</div>`;
 }

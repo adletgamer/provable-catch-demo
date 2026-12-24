@@ -16,7 +16,7 @@ function makeBundle(vesselId = 'PU-21843-CM', inspectorId = 'INSP-PUC-01', opts 
   });
   let b = fisherSign(rec, reg.vessels[vesselId]._demoKey);
   b = inspectorCosign(b, { inspectorId, port: 'Pucusana', landedWeightKg: 118, landingTime: '2026-12-24T10:00:00Z', ...opts.landing }, reg.inspectors[inspectorId]._demoKey);
-  b = attachCertificate(b, { destination: 'EU (Spain)', exportWeightKg: 110, exporter: 'Exportadora Demo SAC', ...opts.cert });
+  b = attachCertificate(b, { destination: 'EU (Spain)', exportWeightKg: 110, exporterId: 'EXP-DEMO-01', ...opts.cert }, reg.exporters['EXP-DEMO-01']._demoKey);
   const fp = fingerprint(b);
   b.anchor = { network: 'stellar-testnet', txHash: 'f'.repeat(64), fingerprint: fp };
   return { b, lookup: { found: true, memoHex: fp, ledger: 123, createdAt: '2026-12-24T10:05:00Z' } };
@@ -81,6 +81,21 @@ describe('dishonest at creation (all signatures valid)', () => {
   it('a fingerprint on-chain that differs fails point 5', () => {
     const { b, lookup } = makeBundle();
     expect(status(verifyBundle(b, reg, { ...lookup, memoHex: '0'.repeat(64) }, NOW))[5]).toBe('fail');
+  });
+  it('a certificate edited and re-anchored is still caught (exporter signature)', () => {
+    const { b, lookup } = makeBundle();
+    b.certificate.destination = 'Elsewhere';
+    const fp = fingerprint(b);
+    b.anchor.fingerprint = fp;
+    const r = verifyBundle(b, reg, { ...lookup, memoHex: fp }, NOW);
+    expect(status(r)).toEqual({ 1: 'pass', 2: 'pass', 3: 'pass', 4: 'pass', 5: 'fail' });
+  });
+  it('ids that collide with object prototype names are rejected, not crashed on', () => {
+    const { b, lookup } = makeBundle();
+    b.record.vesselId = 'constructor';
+    b.landing.inspectorId = '__proto__';
+    b.certificate.exporterId = 'toString';
+    expect(verifyBundle(b, reg, lookup, NOW).verdict).toBe('tampered');
   });
   it('a suite downgrade is caught', () => {
     const { b, lookup } = makeBundle('PA-10522-BM', 'INSP-PAI-02');

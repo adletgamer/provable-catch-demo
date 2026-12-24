@@ -6,9 +6,9 @@ Working demo for a Lightning Talk proposal at the UN Ocean Decade Conference 202
 [![test](https://github.com/adletgamer/provable-catch-demo/actions/workflows/test.yml/badge.svg)](https://github.com/adletgamer/provable-catch-demo/actions/workflows/test.yml)
 [![e2e-testnet](https://github.com/adletgamer/provable-catch-demo/actions/workflows/e2e-testnet.yml/badge.svg)](https://github.com/adletgamer/provable-catch-demo/actions/workflows/e2e-testnet.yml)
 
-**Live demo:** https://adletgamer.github.io/provable-catch-demo/ · QR codes for slides: [live demo](docs/qr-live-demo.png), [repository](docs/qr-repo.png)
+**Live demo:** https://provable-catch-demo.vercel.app ([español](https://provable-catch-demo.vercel.app/?lang=es), [português](https://provable-catch-demo.vercel.app/?lang=pt)) · QR codes for slides: [live demo](docs/qr-live-demo.png), [repository](docs/qr-repo.png)
 
-[English](#english) · [Español](#español)
+[English](#english) · [Español](#español) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Adapt it](docs/adapting.md)
 
 ---
 
@@ -22,7 +22,7 @@ A digital catch record is not proof. Anyone who controls the database can edit i
 |---|---|---|
 | 1. Capture at sea | Fisher's phone | The record (vessel, species, weight, GPS, time, gear) is signed by the vessel's registered device key. |
 | 2. Landing | Dock inspector | The inspector weighs the catch and co-signs the fisher's record together with the landed weight. |
-| 3. Certify & anchor | Exporter | An export certificate (simulating the EU's digital CATCH certificate) is attached. The SHA-256 fingerprint of the whole bundle is written to the **Stellar testnet**. Only those 32 bytes go on-chain: no names, no personal data. |
+| 3. Certify & anchor | Exporter | The exporter signs an export certificate (simulating the EU's digital CATCH certificate). The SHA-256 fingerprint of the whole bundle is written to the **Stellar testnet**. Only those 32 bytes go on-chain: no names, no personal data. |
 | 4. Verify | Buyer, inspector, anyone | The verifier checks the **five points where a fishing record can be falsified** and turns each one green or red. |
 
 The five points (the threat model in the talk):
@@ -31,7 +31,7 @@ The five points (the threat model in the talk):
 2. **Position**: was a GPS position signed at capture, and is it inside the vessel's authorised zone? (No position = "transponder off".)
 3. **Logbook**: does the fisher's signature still match species, weight and time?
 4. **Landing / transshipment**: did a registered inspector co-sign, and does the landed weight match the declared weight (±10%)?
-5. **Export certificate**: does the certificate claim no more than was landed, and does the fingerprint on the public ledger match?
+5. **Export certificate**: is it signed by a registered exporter, does it claim no more than was landed, and does the fingerprint on the public ledger match?
 
 The **Tamper lab** on the verify screen runs seven attacks live (edit the weight, move the catch to the high seas, switch the transponder off, forge with a stolen phone, claim it for an unlicensed boat, mix fish in at the dock, inflate the certificate) so the audience can watch each point catch its attack.
 
@@ -48,7 +48,7 @@ Requirements: Node.js 20.19 or later.
 ```bash
 npm install
 npm run dev          # open http://localhost:5173
-npm test             # 23 tests: crypto, the five checks, every attack, the UI flow
+npm test             # 30 tests: crypto, the five checks, every attack, the UI flow
 npm run e2e          # real round trip on Stellar testnet (needs internet)
 ```
 
@@ -75,7 +75,7 @@ Backup if the venue has no internet: anchor once beforehand, press **⬇ Downloa
 ### What is real and what is simulated
 
 - **Real:** Ed25519 and ML-DSA-65 signatures, SHA-256 fingerprints, canonical JSON, Stellar testnet transactions and lookups, all five checks.
-- **Simulated:** the licence and inspector register (three fictional vessels and two inspectors, with keys derived from fixed seeds so the demo works the same on every machine), the authorised zone (a coarse polygon of Peru's sea, **not a legal boundary**), and the EU CATCH certificate (a few fields, not the real system).
+- **Simulated:** the licence, inspector and exporter register (three fictional vessels, two inspectors and one exporter, with keys derived from fixed seeds so the demo works the same on every machine), the authorised zone (a coarse polygon of Peru's sea, **not a legal boundary**), and the EU CATCH certificate (a few fields, not the real system).
 - **Not production:** keys live in the browser. A real deployment keeps the vessel key in the phone's secure hardware, issues it through the fishing authority (in Peru, PRODUCE), and would integrate with existing systems such as TrazApp and SITRAPESCA instead of replacing them.
 
 ### Project layout
@@ -106,7 +106,7 @@ Un registro de pesca digital no es una prueba: quien controla la base de datos p
 |---|---|---|
 | 1. Captura en el mar | Celular del pescador | El registro (embarcación, especie, peso, GPS, hora, arte de pesca) se firma con la llave del dispositivo registrada para esa embarcación. |
 | 2. Desembarque | Inspector en el muelle | El inspector pesa la captura y co-firma el registro del pescador junto con el peso desembarcado. |
-| 3. Certificar y anclar | Exportador | Se adjunta un certificado de exportación (simula el certificado digital CATCH de la UE). La huella SHA-256 de todo el paquete se escribe en la **testnet de Stellar**. Solo esos 32 bytes van a la cadena: ni nombres ni datos personales. |
+| 3. Certificar y anclar | Exportador | El exportador firma un certificado de exportación (simula el certificado digital CATCH de la UE). La huella SHA-256 de todo el paquete se escribe en la **testnet de Stellar**. Solo esos 32 bytes van a la cadena: ni nombres ni datos personales. |
 | 4. Verificar | Comprador, inspector, cualquiera | El verificador revisa los **cinco puntos donde se puede falsificar un registro de pesca** y marca cada uno en verde o rojo. |
 
 Los cinco puntos (el modelo de amenazas de la charla):
@@ -115,7 +115,7 @@ Los cinco puntos (el modelo de amenazas de la charla):
 2. **Posición:** ¿se firmó una posición GPS al capturar y está dentro de la zona autorizada? (Sin posición = "transpondedor apagado".)
 3. **Bitácora:** ¿la firma del pescador sigue coincidiendo con especie, peso y hora?
 4. **Desembarque / trasbordo:** ¿co-firmó un inspector registrado y el peso desembarcado coincide con el declarado (±10%)?
-5. **Certificado de exportación:** ¿el certificado no declara más de lo desembarcado y la huella en la cadena pública coincide?
+5. **Certificado de exportación:** ¿lo firmó un exportador registrado, no declara más de lo desembarcado y la huella en la cadena pública coincide?
 
 El **Tamper lab** de la pantalla de verificación ejecuta siete ataques en vivo (editar el peso, mover la captura a alta mar, apagar el transpondedor, falsificar con un celular robado, atribuirla a un barco sin licencia, mezclar pescado en el muelle, inflar el certificado) para que el público vea qué punto detecta cada ataque.
 
@@ -132,7 +132,7 @@ Necesitas Node.js 20.19 o más reciente.
 ```bash
 npm install
 npm run dev          # abre http://localhost:5173
-npm test             # 23 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
+npm test             # 30 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
 npm run e2e          # ida y vuelta real en la testnet de Stellar (necesita internet)
 ```
 
@@ -159,10 +159,10 @@ Plan B si no hay internet en la sala: ancla una vez antes, presiona **⬇ Downlo
 ### Qué es real y qué es simulado
 
 - **Real:** firmas Ed25519 y ML-DSA-65, huellas SHA-256, JSON canónico, transacciones y consultas en la testnet de Stellar, y los cinco chequeos.
-- **Simulado:** el registro de licencias e inspectores (tres embarcaciones y dos inspectores ficticios, con llaves derivadas de semillas fijas para que la demo funcione igual en cualquier computadora), la zona autorizada (un polígono aproximado del mar peruano, **no es un límite legal**) y el certificado CATCH de la UE (unos pocos campos, no el sistema real).
+- **Simulado:** el registro de licencias, inspectores y exportadores (tres embarcaciones, dos inspectores y un exportador ficticios, con llaves derivadas de semillas fijas para que la demo funcione igual en cualquier computadora), la zona autorizada (un polígono aproximado del mar peruano, **no es un límite legal**) y el certificado CATCH de la UE (unos pocos campos, no el sistema real).
 - **Plan de desarrollo:** ver [docs/roadmap.md](docs/roadmap.md).
 - **No es producción:** las llaves viven en el navegador. En un despliegue real la llave de la embarcación estaría en el hardware seguro del celular, la emitiría la autoridad pesquera (en Perú, PRODUCE) y la solución se integraría con sistemas que ya existen, como TrazApp y SITRAPESCA, en lugar de reemplazarlos.
 
 ---
 
-MIT License (see LICENSE). Vessels, inspectors and keys are fictional. Testnet only.
+MIT License (see LICENSE). Vessels, inspectors, exporter and keys are fictional. Testnet only.
