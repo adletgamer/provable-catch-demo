@@ -1,0 +1,26 @@
+name: e2e-testnet
+# Real round trip on the Stellar testnet. Separate from the unit tests,
+# because the testnet is a shared public service that is sometimes down or reset.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 12 * * 1' # every Monday, to notice testnet changes before a talk
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --depth 1 origin "${GITHUB_SHA}"
+          git checkout --detach "${GITHUB_SHA}"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/e2e-testnet.mjs

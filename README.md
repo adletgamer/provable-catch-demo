@@ -3,6 +3,11 @@
 **From the Andes to the Ocean: Making Latin America's Catch Data Provable**
 Working demo for a Lightning Talk proposal at the UN Ocean Decade Conference 2027 (Rio de Janeiro).
 
+[![test](https://github.com/adletgamer/provable-catch-demo/actions/workflows/test.yml/badge.svg)](https://github.com/adletgamer/provable-catch-demo/actions/workflows/test.yml)
+[![e2e-testnet](https://github.com/adletgamer/provable-catch-demo/actions/workflows/e2e-testnet.yml/badge.svg)](https://github.com/adletgamer/provable-catch-demo/actions/workflows/e2e-testnet.yml)
+
+**Live demo:** https://adletgamer.github.io/provable-catch-demo/ · QR codes for slides: [live demo](docs/qr-live-demo.png), [repository](docs/qr-repo.png)
+
 [English](#english) · [Español](#español)
 
 ---
@@ -44,7 +49,10 @@ Requirements: Node.js 20.19 or later.
 npm install
 npm run dev          # open http://localhost:5173
 npm test             # 23 tests: crypto, the five checks, every attack, the UI flow
+npm run e2e          # real round trip on Stellar testnet (needs internet)
 ```
+
+`npm run e2e` anchors two records (one Ed25519, one post-quantum) on the real testnet, reads them back, checks that all five points pass, checks that a tampered certificate is caught, and checks that Horizon and Friendbot accept calls from a web page. GitHub runs it on every push and every Monday (the e2e-testnet badge above).
 
 To open it on a phone on the same Wi-Fi: `npm run dev -- --host` and open the "Network" address it prints. Phones only share their GPS with `https` or `localhost` pages, so on the phone use **"Demo: off Pucusana"** for the position.
 
@@ -80,6 +88,7 @@ src/core/bundle.js     the catch bundle: record, landing, certificate, fingerpri
 src/core/verify.js     the five-point verifier
 src/core/tamper.js     the Tamper lab attacks
 src/core/stellar.js    anchoring and lookup on Stellar testnet
+scripts/e2e-testnet.mjs  real round trip on Stellar testnet
 src/main.js            the four-screen UI
 docs/threat-model.md   the five points in more detail
 docs/roadmap.md        from demo to pilot, Jan to Apr 2027
@@ -124,7 +133,10 @@ Necesitas Node.js 20.19 o más reciente.
 npm install
 npm run dev          # abre http://localhost:5173
 npm test             # 23 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
+npm run e2e          # ida y vuelta real en la testnet de Stellar (necesita internet)
 ```
+
+`npm run e2e` ancla dos registros (uno Ed25519 y uno post-cuántico) en la testnet real, los vuelve a leer, comprueba que los cinco puntos pasan, que un certificado alterado se detecta y que Horizon y Friendbot aceptan llamadas desde una página web. GitHub lo corre en cada push y cada lunes (la insignia e2e-testnet de arriba).
 
 Para abrirla en un celular en la misma red Wi-Fi: `npm run dev -- --host` y abre la dirección "Network" que aparece. Los celulares solo comparten su GPS con páginas `https` o `localhost`, así que en el celular usa **"Demo: off Pucusana"** para la posición.
 
