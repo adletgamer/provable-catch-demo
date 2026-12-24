@@ -20,7 +20,7 @@ jobs:
           git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
           git fetch --depth 1 origin "${GITHUB_SHA}"
           git checkout --detach "${GITHUB_SHA}"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node scripts/e2e-testnet.mjs
