@@ -60,4 +60,30 @@ describe('UI flow', () => {
     $('#reset-btn').click(); await flush();
     expect($('#verdict').textContent).toContain('VERIFIED');
   });
+  it('shares the checked catch as a link that opens straight into a passing check', async () => {
+    $('#share-btn').click(); await flush();
+    const link = $('#share-link').value;
+    expect(link).toContain('#check=v1.');
+    expect($('#share-out img')).not.toBeNull(); // Ed25519 catch fits in a QR
+    $('#bundle-json').value = '';
+    window.location.hash = new URL(link).hash;
+    window.dispatchEvent(new Event('hashchange')); await flush(); await flush();
+    expect($('#share-out').textContent).toContain('shared catch');
+    expect($('#verdict').textContent).toContain('VERIFIED');
+  });
+  it('a link built from edited data opens as tampered', async () => {
+    const b = JSON.parse($('#bundle-json').value);
+    b.record.declaredWeightKg += 300;
+    $('#bundle-json').value = JSON.stringify(b);
+    $('#share-btn').click(); await flush();
+    window.location.hash = new URL($('#share-link').value).hash;
+    window.dispatchEvent(new Event('hashchange')); await flush(); await flush();
+    expect($('#verdict').textContent).toContain('TAMPERING');
+  });
+  it('a broken link says so instead of crashing', async () => {
+    window.location.hash = '#check=v1.%%%';
+    window.dispatchEvent(new Event('hashchange')); await flush();
+    expect($('#share-out .bad')).not.toBeNull();
+    window.location.hash = '';
+  });
 });

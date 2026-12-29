@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+### Added
+- **Share for checking:** one button turns a catch into a link and a QR code. Whoever opens it lands on the check screen with that catch and checks it in their own browser. The signed data travels compressed inside the link's `#` fragment, which browsers never send to a server. Malformed or oversized links are refused with a clear message.
+
 ## 0.3.0
 
 ### Added

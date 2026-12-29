@@ -162,3 +162,8 @@ footer p { max-width: 75ch; margin: 0; }
   .node .lbl { font-size: .68rem; }
   .link { flex-basis: 6px; margin-top: 18px; }
 }
+
+/* share for checking */
+.share figure { margin: .6rem 0; text-align: center; }
+.share img { width: 220px; height: 220px; image-rendering: pixelated; }
+.share input { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: .75rem; margin: .4rem 0; }
