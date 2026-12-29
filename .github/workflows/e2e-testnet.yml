@@ -24,3 +24,5 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node scripts/e2e-testnet.mjs
+        env:
+          LIVE_URL: https://provable-catch-demo.vercel.app
