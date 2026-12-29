@@ -74,6 +74,8 @@ Internet is needed only for step 3 (anchoring) and for the on-chain part of chec
 6. Press **Inflate the export certificate**. Point 5 goes red.
 7. Press **Undo the trick**: green again. Close with: *"The chain doesn't make data true. Signing at the point of capture does. The chain makes it impossible to change quietly afterwards."*
 
+Optional, if the room has time: press **Share for checking**. A QR appears; anyone who scans it opens the same catch on their own phone and sees it checked there, in their own browser. The catch travels inside the link (after the `#`), so it never reaches a server. Post-quantum catches are too large for a QR and share as a link only.
+
 Backup if the venue has no internet: anchor once beforehand, open **The signed data (JSON)**, press **Download**, and use **Load file** on stage. Points 1 to 4 and the fingerprint check still work offline; the on-chain lookup shows as a warning instead of a failure.
 
 ### What is real and what is simulated
@@ -188,6 +190,8 @@ Abre la página con `?lang=es`.
 5. En *Ahora intenta hacer trampa*, presiona **Falsificar … con un celular robado**. Di: *"Lo vuelven a firmar para que la firma parezca válida."* El punto 1 se pone rojo: la llave no es la del barco.
 6. Presiona **Inflar el certificado de exportación**. El punto 5 se pone rojo.
 7. Presiona **Deshacer la trampa**: todo verde otra vez. Cierra con: *"La cadena no hace que el dato sea verdad. Firmar en el punto de captura sí. La cadena hace imposible cambiarlo en silencio después."*
+
+Opcional, si hay tiempo: presiona **Compartir para verificar**. Aparece un QR; quien lo escanee abre la misma captura en su celular y la ve verificada ahí, en su propio navegador. La captura viaja dentro del enlace (después del `#`), así que nunca llega a un servidor. Las capturas con firmas post-cuánticas son demasiado grandes para un QR y se comparten solo como enlace.
 
 Plan B si no hay internet en la sala: ancla una vez antes, abre **Los datos firmados (JSON)**, presiona **Descargar** y usa **Cargar archivo** en el escenario. Los puntos 1 a 4 y la comparación de huella siguen funcionando sin conexión; la consulta en cadena aparece como advertencia, no como falla.
 

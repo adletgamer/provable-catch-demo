@@ -10,6 +10,7 @@ import { SUITES } from './core/crypto.js';
 import { verifyBundle, POINTS } from './core/verify.js';
 import { ATTACKS } from './core/tamper.js';
 import { FORMAT } from './core/bundle.js';
+import { shareLink, shareFromHash, decodeShare, QR_MAX_CHARS } from './core/share.js';
 import { LANGS, t, setLang, getLang, detectLang, translateDom } from './i18n/index.js';
 
 const $ = (s) => document.querySelector(s);
@@ -290,6 +291,50 @@ $('#attacks').addEventListener('click', (e) => {
   } catch (err) { alert(t('ui.incompleteAttack', { error: err.message })); return; }
   runVerify();
 });
+
+// ---------- share for checking ----------
+async function share() {
+  let b;
+  const text = $('#bundle-json').value;
+  try { b = text ? JSON.parse(text) : bundle; } catch (e) { alert(t('ui.badJson', { error: e.message })); return; }
+  if (!b?.record) { alert(t('ui.nothingToShare')); return; }
+  const link = await shareLink(b, location);
+  const qr = link.length <= QR_MAX_CHARS
+    ? `<figure><img src="${await QRCode.toDataURL(link, { margin: 1, width: 260, errorCorrectionLevel: 'L' })}" alt="${esc(t('ui.shareQr'))}" /><figcaption>${t('ui.shareQr')}</figcaption></figure>`
+    : `<p class="muted">${t('ui.shareTooLong')}</p>`;
+  $('#share-out').innerHTML = `
+    <div class="card share">
+      <p>${t('ui.shareTitle')}</p>
+      ${qr}
+      <input id="share-link" readonly value="${esc(link)}" aria-label="${esc(t('h.share'))}" />
+      <button id="copy-share" class="ghost">${t('ui.copy')}</button> <span id="copy-status" class="muted"></span>
+    </div>`;
+  $('#copy-share').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); $('#copy-status').textContent = t('ui.copied'); }
+    catch { $('#share-link').select(); $('#copy-status').textContent = t('ui.copyFailed'); }
+  });
+}
+$('#share-btn').addEventListener('click', share);
+
+/** Opening a shared link goes straight to the check screen with that catch. */
+async function openShared() {
+  const payload = shareFromHash(location.hash);
+  if (!payload) return;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'verify'));
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x.id === 'tab-verify'));
+  try {
+    const shared = await decodeShare(payload);
+    loadedFrom = JSON.stringify(bundle); // keep the visitor's own catch from replacing the shared one
+    loadIntoVerifier(shared);
+    $('#share-out').innerHTML = `<div class="card">${t('ui.sharedOpened')}</div>`;
+    await runVerify();
+  } catch (e) {
+    $('#share-out').innerHTML = `<div class="card bad">${t('ui.badShare', { error: esc(e.message) })}</div>`;
+  }
+  $('#demo')?.scrollIntoView?.();
+}
+window.addEventListener('hashchange', openShared);
+openShared();
 
 // ---------- navigation buttons inside cards ----------
 document.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (go) showTab(go.dataset.go); });
