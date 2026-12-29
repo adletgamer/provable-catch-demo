@@ -24,6 +24,7 @@ const { anchorFingerprint, lookupAnchor, explorerTxUrl, HORIZON_URL, FRIENDBOT_U
   await import('../src/core/stellar.js');
 
 const ORIGIN = process.env.DEMO_ORIGIN || 'https://provable-catch-demo.vercel.app';
+const LIVE_URL = process.env.LIVE_URL; // the address the talk's QR opens
 let failed = false;
 const check = (ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) failed = true; };
 
@@ -67,6 +68,18 @@ for (const [vesselId, inspectorId, port] of [['PU-21843-CM', 'INSP-PUC-01', 'Puc
     const f = await cors(`${FRIENDBOT_URL}?addr=${Keypair.random().publicKey()}`);
     check(f.allow === '*' || f.allow === ORIGIN, `Friendbot CORS for web pages: ${f.allow} (HTTP ${f.status})`);
   }
+}
+// The talk's QR points at the live site: a stranger must be able to open it
+// without a Vercel login, with the app's script and its security headers.
+if (LIVE_URL) {
+  const r = await fetch(LIVE_URL, { redirect: 'manual' });
+  const html = r.status === 200 ? await r.text() : '';
+  check(r.status === 200, `live site opens without login (HTTP ${r.status}${r.headers.get('location') ? ' -> ' + r.headers.get('location') : ''})`);
+  check(html.includes('<title>Provable Catch'), 'live site serves the demo page');
+  const script = html.match(/<script[^>]+src="([^"]+\.js)"/)?.[1];
+  const js = script ? await fetch(new URL(script, LIVE_URL)) : null;
+  check(js?.status === 200, `live site serves its app script (${script ?? 'none found'})`);
+  check(/connect-src[^;]*horizon-testnet\.stellar\.org/.test(r.headers.get('content-security-policy') ?? ''), 'live site sends its Content-Security-Policy');
 }
 if (failed) { console.error('\nE2E FAILED'); process.exit(1); }
 console.log('\nE2E OK: real anchors on Stellar testnet verified end to end.');
