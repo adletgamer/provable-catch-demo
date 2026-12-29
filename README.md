@@ -124,7 +124,7 @@ src/hero.js            the alterable example on the home page
 src/i18n/              English, Spanish and Portuguese text
 video/                 source of the animated overview (docs/media/)
 docs/threat-model.md   the five points in more detail
-docs/roadmap.md        from demo to pilot, Jan to Apr 2027
+docs/roadmap.md        realistic steps to the talk, Jan to Apr 2027
 ```
 
 ---
