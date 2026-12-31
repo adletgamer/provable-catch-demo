@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+### Added
+- **EPCIS 2.0 export:** download a catch as a GS1 EPCIS document and load it back into the checker. A file whose events were edited is refused. It is not GDST-conformant ([details](docs/epcis.md)).
+- [Integrations](docs/integrations.md) map and a draft GDST field map.
+
 ## 0.4.0
 
 ### Added

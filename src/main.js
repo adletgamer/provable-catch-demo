@@ -10,6 +10,7 @@ import { SUITES } from './core/crypto.js';
 import { verifyBundle, POINTS } from './core/verify.js';
 import { ATTACKS } from './core/tamper.js';
 import { FORMAT } from './core/bundle.js';
+import { toEpcis, fromEpcis, isEpcis } from './core/epcis.js';
 import { shareLink, shareFromHash, decodeShare, QR_MAX_CHARS } from './core/share.js';
 import { LANGS, t, setLang, getLang, detectLang, translateDom } from './i18n/index.js';
 
@@ -270,14 +271,29 @@ $('#load-current').addEventListener('click', () => { if (bundle) loadIntoVerifie
 $('#reset-btn').addEventListener('click', () => { if (original) { $('#bundle-json').value = JSON.stringify(original, null, 2); runVerify(); } });
 $('#file-in').addEventListener('change', async (e) => {
   const file = e.target.files[0]; if (!file) return;
-  try { loadIntoVerifier(JSON.parse(await file.text())); runVerify(); } catch (err) { alert(t('ui.badFile', { error: err.message })); }
+  try {
+    const data = JSON.parse(await file.text());
+    loadIntoVerifier(isEpcis(data) ? fromEpcis(data) : data);
+    runVerify();
+  } catch (err) { alert(err.code ? t(`ui.${err.code}`) : t('ui.badFile', { error: err.message })); }
 });
-$('#download-btn').addEventListener('click', () => {
-  const text = $('#bundle-json').value || JSON.stringify(bundle, null, 2);
+function download(data, name) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  a.download = `catch-${(bundle?.record?.recordId ?? 'bundle').toLowerCase()}.json`;
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = name;
   a.click();
+}
+const fileName = () => `catch-${(bundle?.record?.recordId ?? 'bundle').toLowerCase()}`;
+$('#download-btn').addEventListener('click', () => {
+  download($('#bundle-json').value || JSON.stringify(bundle, null, 2), `${fileName()}.json`);
+});
+$('#epcis-btn').addEventListener('click', () => {
+  let doc;
+  try {
+    const text = $('#bundle-json').value;
+    doc = toEpcis(text ? JSON.parse(text) : bundle);
+  } catch { alert(t('ui.nothingToExport')); return; }
+  download(JSON.stringify(doc, null, 2), `${fileName()}.epcis.json`);
 });
 
 $('#attacks').innerHTML = ATTACKS.map((a) =>

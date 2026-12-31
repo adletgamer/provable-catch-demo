@@ -193,4 +193,8 @@ export default {
   "ui.sharedOpened": "Abriste una captura compartida. Se está verificando aquí, en tu navegador.",
   "ui.badShare": "Este enlace no contiene una captura que se pueda leer: {error}",
   "ui.nothingToShare": "Todavía no hay una captura para compartir. Empieza en el paso 1.",
+  "h.downloadEpcis": "Descargar como EPCIS 2.0",
+  "ui.nothingToExport": "Todavía no hay un registro de captura completo para exportar.",
+  "ui.epcisMissing": "Este archivo EPCIS no trae un registro firmado de Provable Catch, así que no se puede verificar.",
+  "ui.epcisMismatch": "Los eventos de este archivo EPCIS no coinciden con el registro firmado que trae. Alguien editó el archivo.",
 };

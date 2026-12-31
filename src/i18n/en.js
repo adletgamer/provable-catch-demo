@@ -114,4 +114,8 @@ export default {
   "ui.sharedOpened": "You opened a shared catch. It is being checked here, in your browser.",
   "ui.badShare": "This link does not contain a catch that can be read: {error}",
   "ui.nothingToShare": "There is no catch to share yet. Start at step 1.",
+  "h.downloadEpcis": "Download as EPCIS 2.0",
+  "ui.nothingToExport": "There is no complete catch record to export yet.",
+  "ui.epcisMissing": "This EPCIS file has no signed Provable Catch record inside, so it cannot be checked.",
+  "ui.epcisMismatch": "The events in this EPCIS file do not match the signed record inside it. Someone edited the file.",
 };

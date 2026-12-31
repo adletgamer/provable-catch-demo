@@ -86,4 +86,28 @@ describe('UI flow', () => {
     expect($('#share-out .bad')).not.toBeNull();
     window.location.hash = '';
   });
+  it('exports the catch as EPCIS 2.0, loads it back, and refuses an edited file', async () => {
+    const blobs = [];
+    const url = vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blobs.push(b); return 'blob:test'; });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    $('#load-current').click();
+    $('#epcis-btn').click();
+    const doc = JSON.parse(await blobs[0].text());
+    expect(doc.type).toBe('EPCISDocument');
+    const load = async (data) => {
+      const input = $('#file-in');
+      Object.defineProperty(input, 'files', { value: [{ text: async () => JSON.stringify(data) }], configurable: true });
+      input.dispatchEvent(new Event('change')); await flush(); await flush();
+    };
+    $('#bundle-json').value = '';
+    await load(doc);
+    expect(JSON.parse($('#bundle-json').value).record).toBeDefined();
+    expect($('#verdict').textContent).not.toContain('TAMPERING');
+    doc.epcisBody.eventList[0].quantityList[0].quantity = 420;
+    const alerts = [];
+    window.alert = (m) => alerts.push(m);
+    await load(doc);
+    expect(alerts.join()).toContain('do not match');
+    url.mockRestore(); click.mockRestore();
+  });
 });

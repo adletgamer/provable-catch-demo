@@ -12,7 +12,7 @@ Working demo for a Lightning Talk proposal at the UN Ocean Decade Conference 202
 
 34-second overview, no sound. MP4 for slides: [English](docs/media/demo-en.mp4), [español](docs/media/demo-es.mp4), [português](docs/media/demo-pt.mp4).
 
-[English](#english) · [Español](#español) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Adapt it](docs/adapting.md)
+[English](#english) · [Español](#español) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Adapt it](docs/adapting.md) · [Integrations](docs/integrations.md)
 
 ---
 
@@ -52,7 +52,7 @@ Requirements: Node.js 20.19 or later.
 ```bash
 npm install
 npm run dev          # open http://localhost:5173
-npm test             # 36 tests: crypto, the five checks, every attack, the UI flow
+npm test             # 50 tests: crypto, the five checks, every attack, the UI flow
 npm run e2e          # real round trip on Stellar testnet (needs internet)
 ```
 
@@ -115,6 +115,7 @@ src/core/encoding.js   canonical JSON, hex/base64
 src/core/crypto.js     crypto-agile signatures (Ed25519, ML-DSA-65), domain separation
 src/core/registry.js   demo licence and inspector register, zone polygon
 src/core/bundle.js     the catch bundle: record, landing, certificate, fingerprint
+src/core/epcis.js      GS1 EPCIS 2.0 export and import
 src/core/verify.js     the five-point verifier
 src/core/tamper.js     the Tamper lab attacks
 src/core/stellar.js    anchoring and lookup on Stellar testnet
@@ -167,7 +168,7 @@ Necesitas Node.js 20.19 o más reciente.
 ```bash
 npm install
 npm run dev          # abre http://localhost:5173
-npm test             # 36 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
+npm test             # 50 pruebas: criptografía, los cinco chequeos, cada ataque, el flujo de la interfaz
 npm run e2e          # ida y vuelta real en la testnet de Stellar (necesita internet)
 ```
 
