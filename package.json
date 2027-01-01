@@ -13,7 +13,7 @@
   "license": "MIT",
   "dependencies": {
     "@fontsource-variable/big-shoulders": "^6.0.2",
-    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
     "@noble/curves": "^2.5.2",
     "@noble/hashes": "^2.5.1",
     "@noble/post-quantum": "^0.8.1",
